@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="chatBot.css">
+</head>
+<body>
+    
+    <div id="main">
+         <div class="container"> 
+                <button id="click">DarkMode</button>
+                <div id="minDiv"> 
+           <h1>🤖AI Chat-Boat</h1>
+        </div>
+        </div> 
+        <div id="chats">
+        </div>
+        <div id="Chat">
+           <div id="Messanger">
+                <textarea name="" id="cat" placeholder="User ask me doubt"></textarea>
+                <button onclick="ask()" id="btn1">get</button>
+            </div>
+         </div>
+    </div>
+    
+    <script>
+       const body = document.body;
+        let barkbtn = document.getElementById("click");
+        let btn1 = document.getElementById("btn1");
+       
+        let isDark = false;
+        const darkMode =() =>{
+
+            if(!isDark){
+            body.style.background="#ECB65F"
+            body.style.color="white"
+            barkbtn.innerText="Light Mode"
+            isDark=true;
+            }else{
+                body.style.background="pink";
+                body.style.color="Black";
+                barkbtn.innerText="Dark Mode"
+                isDark=false;
+            }
+        }
+        barkbtn.addEventListener("click", darkMode);
+    
+// async function human(){
+    const ask = async () => {
+        let valaue = document.getElementById('cat').value;
+        if(valaue.trim() === "") return;
+        let chats = document.getElementById('chats');
+        document.getElementById("cat").value = "";
+        let div = document.getElementById('chats')
+        chats.scrollTop = chats.scrollHeight;
+        let prompt = valaue;
+        // Human questions 
+        let para = document.createElement('p');
+        para.className="human"
+        para.innerText= valaue;
+        div.appendChild(para)
+        chats.scrollTop = chats.scrollHeight;
+        valaue.innerText=""
+        const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent", {
+            method: "POST",
+            headers: {
+            "Content-Type": "application/json",
+            'X-goog-api-key': 'AIzaSyBX1mpwBU75ZD57bTpB9ax8GT4w5em5-QI',
+
+            },
+            body: JSON.stringify({
+                contents: [
+                    {
+                        parts: [
+                        {
+                            text: `You are my virtual friend. 
+                            Talk casually like a human, but always be respectful.
+                             Give clear and natural replies.
+                              Use emojis only when they fit the conversation.:
+                             ${prompt}`
+                            
+                        }
+                    ]
+                    }
+                ]
+            })
+        });
+
+    const data = await res.json();
+    console.log(data);
+    // AI answer 
+    let answer = data.candidates[0].content.parts[0].text;
+    let ansAi = document.createElement('p');
+    ansAi.className='ai'
+    ansAi.innerText=answer;
+    div.appendChild(ansAi)
+    console.log(answer);
+   };
+   </script>
+</body>
+</html>
+
+<!-- curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent" \
+  -H 'Content-Type: application/json' \
+  -H 'X-goog-api-key: AQ.Ab8RN6Liqv2hyugG9YTlrShvoDsQ1uFrmapk2NtvTQb5JQq81g' \
+  -X POST \
+  -d '{
+    "contents": [
+      {
+        "parts": [
+          {
+            "text": "Explain how AI works in a few words"
+          }
+        ]
+      }
+    ]
+  }' -->
